@@ -69,14 +69,16 @@ jobs:
                   rg = f.read()
               patch = '''
           subprojects {
-              plugins.withId("com.android.library") {
-                  afterEvaluate {
-                      extensions.findByType(com.android.build.gradle.LibraryExtension::class.java)?.compileSdk = 36
+              if (name == "file_picker") {
+                  plugins.withId("com.android.library") {
+                      afterEvaluate {
+                          extensions.findByType(com.android.build.gradle.LibraryExtension::class.java)?.compileSdk = 36
+                      }
                   }
               }
           }
           '''
-              if "LibraryExtension" not in rg:
+              if "file_picker" not in rg:
                   rg += "\n" + patch
                   with open(root_kts, "w", encoding="utf-8") as f:
                       f.write(rg)
@@ -85,16 +87,18 @@ jobs:
                   rg = f.read()
               patch = '''
           subprojects {
-              plugins.withId("com.android.library") {
-                  afterEvaluate {
-                      android {
-                          compileSdk 36
+              if (project.name == "file_picker") {
+                  plugins.withId("com.android.library") {
+                      afterEvaluate {
+                          android {
+                              compileSdk 36
+                          }
                       }
                   }
               }
           }
           '''
-              if "compileSdk 36" not in rg:
+              if "file_picker" not in rg:
                   rg += "\n" + patch
                   with open(root_groovy, "w", encoding="utf-8") as f:
                       f.write(rg)
