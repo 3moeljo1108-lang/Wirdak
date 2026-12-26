@@ -13,11 +13,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      -       - name: Unpack project files
+      -       -       - name: Unpack project files
         run: |
           ZIP_FILE=$(ls -t wirdak*.zip | head -n 1)
           echo "Unpacking $ZIP_FILE"
           unzip -o "$ZIP_FILE" -x ".github/*"
+
 
 
       - name: Set up Java 17
