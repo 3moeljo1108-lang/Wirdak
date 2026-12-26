@@ -43,7 +43,7 @@ jobs:
             cp -r /tmp/wirdak_scaffold/android ./android
           fi
           python3 - << 'PY'
-          import os, re
+          import os
 
           manifest = "android/app/src/main/AndroidManifest.xml"
           with open(manifest, "r", encoding="utf-8") as f:
@@ -62,61 +62,17 @@ jobs:
           with open(manifest, "w", encoding="utf-8") as f:
               f.write(m)
 
-          root_kts = "android/build.gradle.kts"
-          root_groovy = "android/build.gradle"
-          if os.path.exists(root_kts):
-              with open(root_kts, "r", encoding="utf-8") as f:
-                  rg = f.read()
-              patch = '''
-          subprojects {
-              if (name == "file_picker") {
-                  plugins.withId("com.android.library") {
-                      afterEvaluate {
-                          extensions.findByType(com.android.build.gradle.LibraryExtension::class.java)?.compileSdk = 36
-                      }
-                  }
-              }
-          }
-          '''
-              if "file_picker" not in rg:
-                  rg += "\n" + patch
-                  with open(root_kts, "w", encoding="utf-8") as f:
-                      f.write(rg)
-          elif os.path.exists(root_groovy):
-              with open(root_groovy, "r", encoding="utf-8") as f:
-                  rg = f.read()
-              patch = '''
-          subprojects {
-              if (project.name == "file_picker") {
-                  plugins.withId("com.android.library") {
-                      afterEvaluate {
-                          android {
-                              compileSdk 36
-                          }
-                      }
-                  }
-              }
-          }
-          '''
-              if "file_picker" not in rg:
-                  rg += "\n" + patch
-                  with open(root_groovy, "w", encoding="utf-8") as f:
-                      f.write(rg)
-
           kts = "android/app/build.gradle.kts"
           groovy = "android/app/build.gradle"
           if os.path.exists(kts):
               with open(kts, "r", encoding="utf-8") as f:
                   g = f.read()
-              g = re.sub(r"compileSdk\s*=\s*flutter\.compileSdkVersion", "compileSdk = 36", g)
-              g = re.sub(r"compileSdk\s*=\s*\d+", "compileSdk = 36", g)
               if "isCoreLibraryDesugaringEnabled" not in g:
                   g = g.replace(
                       "compileOptions {",
                       "compileOptions {\n        isCoreLibraryDesugaringEnabled = true",
                       1,
                   )
-              g = re.sub(r"desugar_jdk_libs:[0-9.]+", "desugar_jdk_libs:2.1.4", g)
               if "desugar_jdk_libs" not in g:
                   g += '\ndependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")\n}\n'
               with open(kts, "w", encoding="utf-8") as f:
@@ -124,17 +80,12 @@ jobs:
           elif os.path.exists(groovy):
               with open(groovy, "r", encoding="utf-8") as f:
                   g = f.read()
-              g = re.sub(r"compileSdkVersion\s+flutter\.compileSdkVersion", "compileSdkVersion 36", g)
-              g = re.sub(r"compileSdk\s+flutter\.compileSdkVersion", "compileSdk 36", g)
-              g = re.sub(r"compileSdkVersion\s+\d+", "compileSdkVersion 36", g)
-              g = re.sub(r"compileSdk\s+\d+", "compileSdk 36", g)
               if "coreLibraryDesugaringEnabled" not in g:
                   g = g.replace(
                       "compileOptions {",
                       "compileOptions {\n        coreLibraryDesugaringEnabled true",
                       1,
                   )
-              g = re.sub(r"desugar_jdk_libs:[0-9.]+", "desugar_jdk_libs:2.1.4", g)
               if "desugar_jdk_libs" not in g:
                   g += "\ndependencies {\n    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'\n}\n"
               with open(groovy, "w", encoding="utf-8") as f:
