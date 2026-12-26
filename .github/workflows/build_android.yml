@@ -62,6 +62,43 @@ jobs:
           with open(manifest, "w", encoding="utf-8") as f:
               f.write(m)
 
+          root_kts = "android/build.gradle.kts"
+          root_groovy = "android/build.gradle"
+          if os.path.exists(root_kts):
+              with open(root_kts, "r", encoding="utf-8") as f:
+                  rg = f.read()
+              patch = '''
+          subprojects {
+              plugins.withId("com.android.library") {
+                  afterEvaluate {
+                      extensions.findByType(com.android.build.gradle.LibraryExtension::class.java)?.compileSdk = 36
+                  }
+              }
+          }
+          '''
+              if "LibraryExtension" not in rg:
+                  rg += "\n" + patch
+                  with open(root_kts, "w", encoding="utf-8") as f:
+                      f.write(rg)
+          elif os.path.exists(root_groovy):
+              with open(root_groovy, "r", encoding="utf-8") as f:
+                  rg = f.read()
+              patch = '''
+          subprojects {
+              plugins.withId("com.android.library") {
+                  afterEvaluate {
+                      android {
+                          compileSdk 36
+                      }
+                  }
+              }
+          }
+          '''
+              if "compileSdk 36" not in rg:
+                  rg += "\n" + patch
+                  with open(root_groovy, "w", encoding="utf-8") as f:
+                      f.write(rg)
+
           kts = "android/app/build.gradle.kts"
           groovy = "android/app/build.gradle"
           if os.path.exists(kts):
